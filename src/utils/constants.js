@@ -49,6 +49,7 @@ const ID = {
   SWAP: 'swap',
   THUMBNAILS: 'thumbnails',
   TLDRAW: 'tldraw',
+  EXCALIDRAW: 'excalidraw',
   USERS: 'users',
   VIDEOS: 'videos',
   WEBCAMS: 'webcams',

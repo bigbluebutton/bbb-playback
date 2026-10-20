@@ -248,6 +248,9 @@ const storage = {
   get tldraw() {
     return DATA[ID.TLDRAW];
   },
+  get excalidraw() {
+    return DATA[ID.EXCALIDRAW];
+  },
 };
 
 export default storage;

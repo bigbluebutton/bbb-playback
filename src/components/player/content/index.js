@@ -15,6 +15,9 @@ import storage from 'utils/data/storage';
 import './index.scss';
 import { gte as semverGte } from 'semver';
 
+// Loaded only for Excalidraw recordings: the editor is large.
+const ExcalidrawPresentation = React.lazy(() => import('components/excalidraw'));
+
 const Content = ({
   fullscreen,
   handleSearch,
@@ -35,7 +38,15 @@ const Content = ({
 
   let presentation;
 
-  if (isTldrawWhiteboard) {
+  // Excalidraw recordings also carry the tldraw coordinates flag: check them first.
+  if (storage.excalidraw && storage.excalidraw.length > 0) {
+    presentation = (
+      <React.Suspense fallback={null}>
+        <ExcalidrawPresentation />
+      </React.Suspense>
+    );
+  }
+  else if (isTldrawWhiteboard) {
     const bbbVersion = getTldrawBbbVersion(index);
 
     if (bbbVersion && semverGte(bbbVersion, '3.0.0')) {

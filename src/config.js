@@ -26,6 +26,7 @@ const files = {
   screenshare: 'deskshare.xml',
   shapes: 'shapes.svg',
   tldraw: 'tldraw.json',
+  excalidraw: 'excalidraw.json',
   videos: 'external_videos.json',
   layout: 'layout.xml',
 };
