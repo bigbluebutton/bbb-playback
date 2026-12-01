@@ -126,6 +126,11 @@ const createTldrawBackgroundShape = (assetId, curPageId, scaledWidth, scaledHeig
   };
 }
 
+// Keeps the cursor above every shape. A valid tldraw index starting with "z"
+// needs 26 more digits: "z9" made tldraw throw when it ordered an arrow
+// bound to the topmost shape, blanking the playback.
+const CURSOR_SHAPE_INDEX = 'z'.padEnd(27, '0');
+
 /**
  * Creates a Tldraw shape object representing the cursor.
  *
@@ -162,7 +167,7 @@ const createTldrawCursorShape = (x, y, curPageId) => {
       url: ""
     },
     parentId: `page:${curPageId}`,
-    index: "z9",
+    index: CURSOR_SHAPE_INDEX,
     typeName: "shape"
   }
 }
