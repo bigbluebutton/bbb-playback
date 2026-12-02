@@ -5,18 +5,15 @@ import {
   useIntl,
 } from 'react-intl';
 import Data from './data';
-import Dots from './dots';
 import Error from 'components/error';
-import Player from 'components/player';
+import Studio from 'components/studio';
 import {
   ERROR,
   ID,
 } from 'utils/constants';
 import storage from 'utils/data/storage';
-import layout from 'utils/layout';
 import logger from 'utils/logger';
 import {
-  getLayout,
   parseRecordId,
 } from 'utils/params';
 import './index.scss';
@@ -57,15 +54,19 @@ const Loader = ({ match }) => {
 
   const onLoaded = () => {
     logger.debug('loader', 'loaded');
+    // Every file is optional but the metadata: without it (its file missing
+    // or not a recording's) there is no recording to show
+    if (!storage.metadata || !storage.metadata.id) {
+      onError(ERROR.NOT_FOUND);
+      return;
+    }
     setTimeout(() => setLoaded(true), FEEDBACK);
   };
 
   storage.fetch(recordId.current, onUpdate, onLoaded, onError);
 
   if (loaded) {
-    layout.mode = getLayout();
-
-    return <Player />;
+    return <Studio />;
   }
 
   return (
@@ -74,10 +75,8 @@ const Loader = ({ match }) => {
       className="loader-wrapper"
       id={ID.LOADER}
     >
+      {/* What is loading, at the bottom: the only loading animation */}
       <div className="loader-top" />
-      <div className="loader-middle">
-        <Dots />
-      </div>
       <div className="loader-bottom">
         <Data data={storage.built} />
       </div>
