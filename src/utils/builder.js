@@ -1,5 +1,5 @@
 import { parseFromString } from './data/xml2json';
-import { files as config } from 'config';
+import { files, presentation } from 'config';
 import { getFileType, caseInsensitiveReducer } from './data';
 import {
   hasProperty,
@@ -11,6 +11,10 @@ import {
   SHAPES,
 } from './constants';
 import logger from './logger';
+
+// Every file the player reads, by what it holds: the video format's and the
+// presentation format's
+const config = { ...presentation, ...files };
 
 const convertToArray = (object) => {
   if (Array.isArray(object)) {
@@ -92,10 +96,10 @@ const buildCaptions = result => {
 
 // TODO
 const buildPolls = result => {
-  if (!result) return [];
+  if (!Array.isArray(result)) return [];
 
-  const data = result.map(r => {
-    const answers = r.answers.reduce(caseInsensitiveReducer, []);
+  const data = result.filter(Boolean).map(r => {
+    const answers = (Array.isArray(r.answers) ? r.answers : []).reduce(caseInsensitiveReducer, []);
     return {
       ...r,
       answers,
@@ -105,29 +109,19 @@ const buildPolls = result => {
   return data;
 };
 
-const buildVideos = result => {
-  if (!result) return [];
-
-  const data = result.map(r => {
-    return {
-      timestamp: r.timestamp,
-      url: r.external_video_url,
-    };
-  });
-
-  return data;
-};
-
+// The presentation format's metadata.xml has <meeting id name>; the video
+// format's has the record <id>, and the name only in <meta>
 const buildMetadata = result => {
   let data = {};
   const { recording } = result;
 
-  if (hasProperty(recording, 'meeting')) {
-    const id = recording.meeting._id;
-    const meta = recording.meta;
+  if (hasProperty(recording, 'meeting') || hasProperty(recording, 'id')) {
+    const { meeting } = recording;
+    const id = meeting ? meeting._id : String(recording.id);
+    const meta = recording.meta || {};
     const end = parseInt(recording.end_time, 10);
-    const name = meta.meetingName ? meta.meetingName : recording.meeting._name;
-    const participants = parseInt(recording.participants, 10);
+    const name = meta.meetingName ? meta.meetingName : (meeting ? meeting._name : '');
+    const participants = parseInt(recording.participants, 10) || 0;
     const start = parseInt(recording.start_time, 10);
 
     data = {
@@ -353,40 +347,6 @@ const buildShapes = result => {
   return data;
 };
 
-const buildTldraw = result => {
-  if (!result) return [];
-
-  const { bbb_version, ...slides } = result;
-
-  if (Object.keys(slides).length === 0) {
-    if (bbb_version) {
-      return [{
-        data: [],
-        bbb_version,
-      }];
-    }
-    return [];
-  }
-
-  const tldraw = Object.entries(slides).map(([id, slideData]) => {
-    const data = slideData.shapes.map(shape => ({
-      clear: shape.undo,
-      id: shape.id,
-      shape: shape.shape_data,
-      timestamp: shape.timestamp,
-    }));
-
-    return {
-      data,
-      timestamp: slideData.timestamp,
-      id,
-      bbb_version,
-    };
-  });
-
-  return tldraw;
-};
-
 const buildLayout = result => {
   const { recording } = result;
 
@@ -407,49 +367,6 @@ const buildLayout = result => {
   }
 
   return [];
-};
-
-const buildPanzooms = result => {
-  let data = [];
-  let tldraw = false;
-  const { recording } = result;
-
-  if (hasProperty(recording, 'event')) {
-    tldraw = recording._tldraw === 'true';
-    data = convertToArray(recording.event).map(panzoom => {
-      const viewbox = getNumbers(panzoom.viewBox);
-      return {
-        timestamp: parseFloat(panzoom._timestamp),
-        x: viewbox.shift(),
-        y: viewbox.shift(),
-        width: viewbox.shift(),
-        height: viewbox.shift(),
-      };
-    });
-  }
-
-  return { data, tldraw };
-};
-
-const buildCursor = result => {
-  let data = [];
-  let tldraw = false;
-  const { recording } = result;
-
-  if (hasProperty(recording, 'event')) {
-    tldraw = recording._tldraw === 'true';
-    data = convertToArray(recording.event).map(cursor => {
-      const position = getNumbers(cursor.cursor);
-
-      return {
-        timestamp: parseFloat(cursor._timestamp),
-        x: position.shift(),
-        y: position.shift(),
-      };
-    });
-  }
-
-  return { data, tldraw };
 };
 
 const getInitials = name => {
@@ -521,6 +438,25 @@ const buildScreenshare = result => {
   return data;
 };
 
+// slides.json (post_publish chapters.rb): what the presentation area showed,
+// as the thumbnails of shapes.svg are, its pictures in the video format's
+// folder (`folder`). Empty for anything else than a list
+const buildVideoSlides = result => {
+  if (!Array.isArray(result)) return [];
+
+  return result
+    .filter(item => item && typeof item.src === 'string' && Number.isFinite(item.timestamp))
+    .map((item, index) => ({
+      alt: typeof item.alt === 'string' ? item.alt : '',
+      folder: 'video',
+      height: item.height,
+      id: index + 1,
+      src: item.src === ID.SCREENSHARE ? ID.SCREENSHARE : item.src,
+      timestamp: item.timestamp,
+      width: item.width,
+    }));
+};
+
 const build = (filename, value) => {
   return new Promise((resolve, reject) => {
     let data;
@@ -534,14 +470,11 @@ const build = (filename, value) => {
         case config.captions:
           data = buildCaptions(value);
           break;
+        case config.videoSlides:
+          data = buildVideoSlides(value);
+          break;
         case config.polls:
           data = buildPolls(value);
-          break;
-        case config.videos:
-          data = buildVideos(value);
-          break;
-        case config.tldraw:
-          data = buildTldraw(value);
           break;
         default:
           logger.debug('unhandled', 'json', filename);
@@ -575,14 +508,8 @@ const build = (filename, value) => {
           case config.chat:
             data = buildChat(result);
             break;
-          case config.cursor:
-            data = buildCursor(result);
-            break;
           case config.metadata:
             data = buildMetadata(result);
-            break;
-          case config.panzooms:
-            data = buildPanzooms(result);
             break;
           case config.screenshare:
             data = buildScreenshare(result);
@@ -618,14 +545,6 @@ const addAlternatesToThumbnails = (thumbnails, alternates) => {
   });
 };
 
-const mergeMessages = (chat = [], polls = [], videos = []) => {
-  return [
-    ...chat,
-    ...polls,
-    ...videos,
-  ].sort((a, b) => a.timestamp - b.timestamp);
-};
-
 export {
   addAlternatesToThumbnails,
   build,
@@ -633,5 +552,4 @@ export {
   getAttr,
   getId,
   getNumbers,
-  mergeMessages,
 };

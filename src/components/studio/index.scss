@@ -1,0 +1,2829 @@
+// BigBlueButton design system tokens, as implemented by
+// @bigbluebutton/bbb-ui-components-react (src/stylesheets/) and the client
+// palette (bigbluebutton-html5 .../styled-components/palette.js). Same variable
+// names and defaults, so a theme that sets them also reaches the playback
+:root {
+  // Colours
+  --studio-page: var(--color-background, #102133);
+  --studio-card: var(--color-background-white, var(--color-white, #FFFFFF));
+  --studio-stage: var(--color-content-background, #1B2A3A);
+  --studio-tile: var(--webcam-background-color, #001428FF);
+  --studio-primary: var(--color-primary, #0F70D7);           // colorBrand1
+  --studio-primary-hover: var(--color-hover-dark, #0C57A7);  // colorHoverDark
+  --studio-on-primary: var(--color-icon-white, #FFFFFF);
+  --studio-text: var(--color-text-default, #393C48);         // colorTextDefault
+  --studio-muted: var(--color-text-light, #717C91);          // colorTextLight
+  --studio-line: var(--color-neutral-4, #DCE4EC);            // colorNeutral4
+  --studio-rail: var(--color-neutral-4, #DCE4EC);            // colorNeutral4
+  --studio-highlight: var(--color-light-gray, #F4F6FA);      // colorLightGray
+  --studio-focus: var(--color-border-focus-ring, rgba(29, 101, 212, .15));
+
+  // Spacing (sizing.ts)
+  --studio-space-xs: .25rem;  // 4px
+  --studio-space-s: .5rem;    // 8px
+  --studio-space-sm: .75rem;  // 12px
+  --studio-space-m: 1rem;     // 16px
+  --studio-space-ml: 1.25rem; // 20px
+  --studio-space-l: 1.5rem;   // 24px
+  --studio-space-xl: 2rem;    // 32px
+
+  // Radius (sizing.ts)
+  --studio-radius: 1rem;      // borderRadiusDefault, 16px
+  --studio-radius-small: .5rem; // borderRadiusSmall, 8px
+
+  // Typography (typography.ts)
+  --studio-font: 'Source Sans Pro', Arial, sans-serif;
+  --studio-font-xs: .75rem;   // 12px
+  --studio-font-s: .875rem;   // 14px
+  --studio-font-m: 1rem;      // 16px
+  --studio-font-l: 1.125rem;  // 18px
+  --studio-weight-light: 400;
+  --studio-weight-default: 600;
+  --studio-weight-hard: 700;
+
+  // The redesign's dark player and its surroundings. No design system
+  // counterpart yet, so no theme variable behind them
+  // INFO: one background for the whole player, #102133: around the panel and
+  // the player, the stage and the controls. The recording's video is rendered
+  // with this same colour as its background (record-and-playback video
+  // format, video.yml preset `background_color`), so it blends into the
+  // stage: change them together
+  --studio-shell: #102133;                // around the panel and the player
+  --studio-player: #102133;               // stage and controls, also in fullscreen
+  --studio-player-text: #F1F3F6;
+  --studio-player-muted: #B4BCC8;
+  --studio-player-rail: #4A515C;
+  --studio-player-hover: rgba(255, 255, 255, .12);
+  --studio-active: #E8F0FB;               // the panel item being played
+}
+
+// Layout: panel | player (stage and controls)
+
+.studio {
+  background-color: var(--studio-shell);
+  box-sizing: border-box;
+  color: var(--studio-text);
+  display: grid;
+  font-family: var(--studio-font);
+  gap: var(--studio-space-s);
+  // Wide enough for the five tabs in one row
+  grid-template-columns: minmax(350px, 24%) minmax(0, 1fr);
+  height: 100%;
+  padding: var(--studio-space-s);
+  width: 100%;
+
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  button {
+    cursor: pointer;
+    font-family: inherit;
+  }
+
+  button:focus-visible,
+  [role="slider"]:focus-visible {
+    box-shadow: 0 0 0 4px var(--studio-focus);
+    outline: 2px solid var(--studio-primary);
+    outline-offset: 0;
+  }
+}
+
+.studio-icon {
+  display: block;
+  flex-shrink: 0;
+}
+
+// Side panel
+
+.studio-panel {
+  background-color: var(--studio-card);
+  border-radius: var(--studio-radius);
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+  padding: var(--studio-space-l) var(--studio-space-l) 0;
+}
+
+// Name above the date, as a heading block
+.studio-panel-header {
+  align-items: flex-start;
+  display: flex;
+  flex-direction: column;
+  gap: var(--studio-space-xs);
+  margin-bottom: var(--studio-space-m);
+}
+
+.studio-room {
+  color: var(--studio-text);
+  font-size: var(--studio-font-l);
+  font-weight: var(--studio-weight-hard);
+  line-height: 1.3;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.studio-date {
+  color: var(--studio-muted);
+  display: flex;
+  flex-wrap: wrap;
+  font-size: var(--studio-font-s);
+  gap: var(--studio-space-xs);
+  margin: 0;
+}
+
+.studio-attendees {
+  color: var(--studio-muted);
+  font-size: var(--studio-font-xs);
+  margin: var(--studio-space-xs) 0 0;
+  position: relative;
+}
+
+.studio-attendees-trigger {
+  align-items: center;
+  background: none;
+  border: none;
+  border-radius: var(--studio-radius-small);
+  color: inherit;
+  display: flex;
+  font-size: inherit;
+  gap: var(--studio-space-s);
+  margin: calc(-1 * var(--studio-space-xs));
+  padding: var(--studio-space-xs);
+
+  &:hover {
+    background-color: var(--studio-highlight);
+    color: var(--studio-text);
+  }
+
+  // The avatars lift one after the other: the row can be opened
+  .studio-avatar {
+    transition: transform .2s cubic-bezier(.2, .9, .3, 1.5);
+  }
+
+  @for $i from 2 through 6 {
+    .studio-avatar:nth-child(#{$i}) {
+      transition-delay: #{($i - 1) * 30}ms;
+    }
+  }
+
+  &:hover .studio-avatar {
+    transform: translateY(-2px);
+  }
+}
+
+.studio-avatars {
+  display: flex;
+  gap: var(--studio-space-xs);
+}
+
+.studio-avatar {
+  align-items: center;
+  background-color: var(--studio-primary);
+  border-radius: 50%;
+  color: var(--studio-on-primary);
+  display: flex;
+  flex-shrink: 0;
+  font-size: .625rem; // 10px
+  font-weight: var(--studio-weight-hard);
+  height: 1.5rem;
+  justify-content: center;
+  width: 1.5rem;
+}
+
+// The participant list, a small dialog under the attendees row. It unfolds
+// from the avatars with a little spring, the names follow one after the other
+.studio-participants {
+  animation: studio-participants-open .22s cubic-bezier(.2, .9, .3, 1.2);
+  background-color: var(--studio-card);
+  border: 1px solid var(--studio-line);
+  border-radius: var(--studio-radius-small);
+  box-shadow: 0 8px 24px rgba(16, 33, 51, .18);
+  color: var(--studio-text);
+  left: 0;
+  margin-top: var(--studio-space-s);
+  max-width: calc(100vw - 2 * var(--studio-space-m));
+  outline: none;
+  position: absolute;
+  top: 100%;
+  transform-origin: 1.5rem 0;
+  width: 18rem;
+  z-index: 20;
+}
+
+@keyframes studio-participants-open {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(.94);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.studio-participants-header {
+  align-items: center;
+  border-bottom: 1px solid var(--studio-line);
+  display: flex;
+  justify-content: space-between;
+  padding: var(--studio-space-s) var(--studio-space-s) var(--studio-space-s) var(--studio-space-m);
+
+  h2 {
+    font-size: var(--studio-font-s);
+    font-weight: var(--studio-weight-hard);
+    margin: 0;
+  }
+}
+
+.studio-participants-close {
+  background: none;
+  border: none;
+  border-radius: 50%;
+  color: var(--studio-muted);
+  font-size: var(--studio-font-l);
+  height: 2rem;
+  line-height: 1;
+  transition: background-color .15s, color .15s, transform .25s cubic-bezier(.2, .9, .3, 1.4);
+  width: 2rem;
+
+  // The cross turns a quarter on hover
+  &:hover {
+    background-color: var(--studio-highlight);
+    color: var(--studio-text);
+    transform: rotate(90deg);
+  }
+}
+
+.studio-participants-list {
+  list-style: none;
+  margin: 0;
+  max-height: 18rem;
+  overflow-y: auto;
+  padding: var(--studio-space-xs) 0;
+
+  li {
+    align-items: center;
+    animation: studio-participant-in .25s ease-out both;
+    display: flex;
+    gap: var(--studio-space-s);
+    padding: var(--studio-space-xs) var(--studio-space-m);
+  }
+
+  // A longer list than fits at once: the rest comes in together
+  @for $i from 2 through 8 {
+    li:nth-child(#{$i}) {
+      animation-delay: #{($i - 1) * 35}ms;
+    }
+  }
+
+  li:nth-child(n + 9) {
+    animation-delay: 280ms;
+  }
+}
+
+@keyframes studio-participant-in {
+  from {
+    opacity: 0;
+    transform: translateX(-6px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.studio-participants-name {
+  flex: 1;
+  font-size: var(--studio-font-s);
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.studio-participants-note {
+  border-top: 1px solid var(--studio-line);
+  color: var(--studio-muted);
+  font-size: var(--studio-font-xs);
+  margin: 0;
+  padding: var(--studio-space-s) var(--studio-space-m);
+}
+
+.studio-tabs {
+  border-bottom: 1px solid var(--studio-line);
+  display: flex;
+  gap: var(--studio-space-sm);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.studio-tab {
+  background: none;
+  border: none;
+  color: var(--studio-muted);
+  flex: 0 0 auto;
+  font-size: var(--studio-font-s);
+  font-weight: var(--studio-weight-light);
+  padding: var(--studio-space-sm) 0;
+  position: relative;
+  transition: color .15s;
+  white-space: nowrap;
+
+  // The underline, like the captions button's: it stretches out from the
+  // middle with a little spring on the tab being opened while the old one
+  // shrinks away; hovering another tab hints at it in grey
+  &::after {
+    background-color: var(--studio-primary);
+    border-radius: 3px 3px 0 0;
+    bottom: -1px;
+    content: '';
+    height: 3px;
+    left: 0;
+    position: absolute;
+    right: 0;
+    transform: scaleX(0);
+    transition: transform .15s ease-in, background-color .15s;
+  }
+
+  &:hover {
+    color: var(--studio-text);
+
+    &:not(.active)::after {
+      background-color: var(--studio-line);
+      transform: scaleX(.5);
+      transition: transform .25s cubic-bezier(.2, .9, .3, 1.25), background-color .15s;
+    }
+  }
+
+  &.active {
+    color: var(--studio-primary);
+    font-weight: var(--studio-weight-default);
+
+    &::after {
+      transform: scaleX(1);
+      transition: transform .35s cubic-bezier(.2, .9, .3, 1.25);
+    }
+  }
+}
+
+// Inside: the tab row scrolls, so it would cut an outer ring at the top and
+// bottom
+.studio .studio-tab:focus-visible {
+  border-radius: var(--studio-space-xs);
+  box-shadow: inset 0 0 0 2px var(--studio-primary);
+  outline: none;
+}
+
+.studio-panel-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  // Edge to edge, so list rows can mark the panel's border
+  margin: 0 calc(-1 * var(--studio-space-l));
+  min-height: 0;
+  // Each tab scrolls its own list
+  overflow: hidden;
+}
+
+.studio-empty {
+  color: var(--studio-muted);
+  font-size: var(--studio-font-s);
+  margin: var(--studio-space-l);
+  text-align: center;
+}
+
+// Lists that follow the playback (follow.js)
+
+.studio-list {
+  flex: 1;
+  list-style: none;
+  margin: 0;
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--studio-space-s) 0;
+  // The offset parent of its items, for the follow scrolling
+  position: relative;
+
+  &:focus-visible {
+    box-shadow: inset 0 0 0 2px var(--studio-primary);
+    outline: none;
+  }
+}
+
+// Transcription
+
+.studio-language {
+  align-items: center;
+  border-bottom: 1px solid var(--studio-line);
+  display: flex;
+  font-size: var(--studio-font-s);
+  gap: var(--studio-space-s);
+  padding: var(--studio-space-sm) var(--studio-space-l);
+
+  // The closed field, alike in every browser: the studio's field look and a
+  // chevron (Lucide, ISC License) instead of the system's arrow
+  select {
+    appearance: none;
+    background: var(--studio-card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23717C91' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right .5rem center / 14px;
+    border: 1px solid var(--studio-line);
+    border-radius: var(--studio-radius-small);
+    color: var(--studio-text);
+    cursor: pointer;
+    font-family: inherit;
+    font-size: var(--studio-font-s);
+    font-weight: var(--studio-weight-default);
+    min-height: 2rem;
+    padding: 0 2rem 0 var(--studio-space-sm);
+    transition: border-color .15s, box-shadow .15s;
+
+    &:hover {
+      border-color: #B8C4D2;
+    }
+
+    &:focus-visible {
+      border-color: var(--studio-primary);
+      box-shadow: 0 0 0 3px var(--studio-focus);
+      outline: 2px solid var(--studio-primary);
+      outline-offset: 1px;
+    }
+  }
+}
+
+// Where the browser lets the open list be styled (customizable select,
+// Chrome 135 and later): a popover like the speed list. Elsewhere the list
+// stays the system's. Still a real select: keyboard, screen readers and the
+// phone pickers work as before
+@supports (appearance: base-select) {
+  .studio-language select,
+  .studio-language select::picker(select) {
+    appearance: base-select;
+  }
+
+  .studio-language select {
+    align-items: center;
+    background-image: none;
+    display: inline-flex;
+    gap: var(--studio-space-s);
+    padding-right: var(--studio-space-s);
+
+    // The chevron turns over while the list is open
+    &::picker-icon {
+      background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23717C91' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat center / 14px;
+      content: '';
+      height: 14px;
+      transition: rotate .2s;
+      width: 14px;
+    }
+
+    &:open::picker-icon {
+      rotate: 180deg;
+    }
+
+    &:open {
+      border-color: var(--studio-primary);
+    }
+
+    &::picker(select) {
+      background-color: var(--studio-card);
+      border: 1px solid var(--studio-line);
+      border-radius: var(--studio-radius-small);
+      box-shadow: 0 8px 24px rgba(16, 33, 51, .18);
+      margin-top: var(--studio-space-xs);
+      opacity: 0;
+      padding: var(--studio-space-xs);
+      transform: translateY(-4px) scale(.96);
+      transform-origin: top left;
+      transition: opacity .15s, transform .22s cubic-bezier(.2, .9, .3, 1.2), display .22s allow-discrete, overlay .22s allow-discrete;
+    }
+
+    &::picker(select):popover-open {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @starting-style {
+    .studio-language select::picker(select):popover-open {
+      opacity: 0;
+      transform: translateY(-4px) scale(.96);
+    }
+  }
+
+  .studio-language option {
+    border-radius: var(--studio-space-xs);
+    color: var(--studio-text);
+    cursor: pointer;
+    font-size: var(--studio-font-s);
+    gap: var(--studio-space-s);
+    padding: var(--studio-space-s) var(--studio-space-sm);
+
+    &:hover,
+    &:focus-visible {
+      background-color: var(--studio-active);
+      outline: none;
+    }
+
+    // The chosen language: bold, darker blue and ticked, not the colour alone
+    &:checked {
+      color: var(--studio-primary-hover);
+      font-weight: var(--studio-weight-default);
+    }
+
+    &::checkmark {
+      color: var(--studio-primary);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .studio-language select::picker(select),
+    .studio-language select::picker-icon {
+      transition: none;
+    }
+  }
+}
+
+.studio-language-label {
+  color: var(--studio-muted);
+}
+
+.studio-language-name {
+  color: var(--studio-text);
+  font-weight: var(--studio-weight-default);
+}
+
+.studio-paragraph {
+  border-radius: var(--studio-radius-small);
+  margin: 0 var(--studio-space-m) 2px;
+  padding: var(--studio-space-s) var(--studio-space-sm);
+  transition: background-color .2s, opacity .2s;
+
+  &.future {
+    opacity: .5;
+  }
+
+  &.current {
+    background-color: var(--studio-active);
+
+    .studio-paragraph-time {
+      // The darker blue keeps 4.5:1 on the light blue
+      color: var(--studio-primary-hover);
+      font-weight: var(--studio-weight-default);
+    }
+  }
+}
+
+.studio-paragraph-head {
+  align-items: baseline;
+  display: flex;
+  gap: var(--studio-space-s);
+}
+
+// Who speaks, when it changes from the paragraph before
+.studio-paragraph-speaker {
+  color: var(--studio-text);
+  font-size: var(--studio-font-xs);
+  font-weight: var(--studio-weight-default);
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.studio-paragraph-time {
+  background: none;
+  flex-shrink: 0;
+  border: none;
+  border-radius: var(--studio-space-xs);
+  color: var(--studio-muted);
+  font-size: var(--studio-font-xs);
+  font-variant-numeric: tabular-nums;
+  margin-left: calc(-1 * var(--studio-space-xs));
+  padding: 0 var(--studio-space-xs);
+
+  &:hover {
+    color: var(--studio-primary);
+    text-decoration: underline;
+  }
+}
+
+.studio-paragraph-text {
+  color: var(--studio-text);
+  font-size: var(--studio-font-s);
+  line-height: 1.5;
+  margin: var(--studio-space-xs) 0 0;
+}
+
+.studio-cue {
+  border-radius: 2px;
+  cursor: pointer;
+  transition: color .2s;
+
+  &:hover {
+    text-decoration: underline;
+  }
+
+  // The spoken cue reads like the text before it; the card around the
+  // paragraph marks the position, what is still ahead stays dimmed
+  &.current {
+    color: var(--studio-text);
+  }
+
+  &.future {
+    color: var(--studio-muted);
+  }
+}
+
+// Shared notes
+
+.studio-notes {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--studio-space-m) var(--studio-space-l);
+
+  &:focus-visible {
+    box-shadow: inset 0 0 0 2px var(--studio-primary);
+    outline: none;
+  }
+}
+
+// The notes' exports (Markdown, PDF), below the notes: the header's buttons
+// with a label, in the brand blue
+.studio-notes-footer {
+  border-top: 1px solid var(--studio-line);
+  display: flex;
+  flex-shrink: 0;
+  gap: var(--studio-space-s);
+  padding: var(--studio-space-sm) var(--studio-space-l);
+}
+
+.studio-notes-download {
+  align-items: center;
+  background: none;
+  border: 1px solid var(--studio-line);
+  border-radius: var(--studio-radius-small);
+  // BigBlueButton's blue (colorBrand1), as an action
+  color: var(--studio-primary);
+  cursor: pointer;
+  display: inline-flex;
+  // The two share the footer's whole width
+  flex: 1;
+  font-size: var(--studio-font-s);
+  font-weight: var(--studio-weight-default);
+  gap: var(--studio-space-xs);
+  height: 2.75rem;
+  justify-content: center;
+  padding: 0 var(--studio-space-sm);
+  text-decoration: none;
+  transition: background-color .15s;
+
+  &:hover {
+    background-color: var(--studio-highlight);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--studio-primary);
+    outline-offset: 2px;
+  }
+}
+
+.studio-notes-hint {
+  color: var(--studio-muted);
+  font-size: var(--studio-font-xs);
+  margin: 0 0 var(--studio-space-sm);
+}
+
+// Etherpad's HTML export: paragraphs are <br>-separated lines, lists are
+// <ul class="bullet"> / <ol class="number">
+.studio-notes-content {
+  color: var(--studio-text);
+  font-size: var(--studio-font-s);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+
+  h1,
+  h2,
+  h3 {
+    font-size: var(--studio-font-m);
+    margin: var(--studio-space-sm) 0 var(--studio-space-xs);
+  }
+
+  p {
+    margin: 0 0 var(--studio-space-s);
+  }
+
+  ul,
+  ol {
+    margin: var(--studio-space-xs) 0;
+    padding-left: var(--studio-space-l);
+  }
+
+  ul.indent {
+    list-style: none;
+  }
+
+  a {
+    color: var(--studio-primary);
+  }
+
+  img {
+    max-width: 100%;
+  }
+}
+
+// Chat
+
+.studio-chat {
+
+  // The avatar classes come from the classic player (components/utils/avatar)
+  .avatar-wrapper {
+    flex-shrink: 0;
+    height: auto;
+  }
+
+  .avatar:not(.circle) {
+    border-radius: var(--studio-radius-small);
+  }
+}
+
+.studio-message {
+  border-radius: var(--studio-radius-small);
+  display: flex;
+  gap: var(--studio-space-sm);
+  margin: 0 var(--studio-space-m) 2px;
+  padding: var(--studio-space-s) var(--studio-space-sm);
+  transition: background-color .2s, opacity .2s;
+
+  &.future {
+    opacity: .5;
+  }
+
+  &.current {
+    background-color: var(--studio-active);
+  }
+
+  &.highlight {
+    background-color: var(--studio-highlight);
+    opacity: 1;
+  }
+}
+
+.studio-message-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.studio-message-header {
+  align-items: baseline;
+  display: flex;
+  gap: var(--studio-space-s);
+}
+
+.studio-message-name {
+  color: var(--studio-text);
+  font-size: var(--studio-font-s);
+  font-weight: var(--studio-weight-hard);
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.studio-message-time {
+  background: none;
+  border: none;
+  border-radius: var(--studio-space-xs);
+  color: var(--studio-muted);
+  flex-shrink: 0;
+  font-size: var(--studio-font-xs);
+  font-variant-numeric: tabular-nums;
+  padding: 0 var(--studio-space-xs);
+
+  &:hover {
+    color: var(--studio-primary);
+    text-decoration: underline;
+  }
+}
+
+.studio-message-edited {
+  color: var(--studio-muted);
+  font-size: var(--studio-font-xs);
+  font-style: italic;
+}
+
+.studio-message-text {
+  color: var(--studio-text);
+  font-size: var(--studio-font-s);
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+
+  p {
+    margin: 0;
+  }
+
+  a {
+    color: var(--studio-primary);
+  }
+
+  img {
+    max-width: 100%;
+  }
+}
+
+.studio-message-reply {
+  background-color: var(--studio-highlight);
+  border: none;
+  border-left: 3px solid var(--studio-line);
+  border-radius: var(--studio-space-xs);
+  color: var(--studio-muted);
+  display: block;
+  font-size: var(--studio-font-xs);
+  margin: var(--studio-space-xs) 0;
+  max-width: 100%;
+  overflow: hidden;
+  padding: var(--studio-space-xs) var(--studio-space-s);
+  text-align: start;
+
+  p {
+    display: inline;
+    margin: 0;
+  }
+}
+
+.studio-message-reply-name {
+  color: var(--studio-text);
+  display: block;
+  font-weight: var(--studio-weight-default);
+}
+
+.studio-message-reply-text {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+
+.studio-message-reactions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--studio-space-xs);
+  margin-top: var(--studio-space-xs);
+}
+
+.studio-message-reaction {
+  align-items: center;
+  border: 1px solid var(--studio-line);
+  border-radius: 1rem;
+  color: var(--studio-text);
+  display: inline-flex;
+  font-size: var(--studio-font-xs);
+  gap: var(--studio-space-xs);
+  padding: 0 var(--studio-space-s);
+}
+
+// Apps (apps-panel.js): tiles like the BigBlueButton client's apps gallery,
+// an icon on light blue above the name
+
+.studio-apps {
+  align-content: start;
+  display: grid;
+  flex: 1;
+  gap: var(--studio-space-sm);
+  grid-template-columns: repeat(auto-fill, minmax(7rem, 1fr));
+  list-style: none;
+  margin: 0;
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--studio-space-m) var(--studio-space-l);
+}
+
+.studio-app-tile {
+  align-items: center;
+  background: none;
+  border: 1px solid var(--studio-line);
+  border-radius: 12px;
+  color: var(--studio-text);
+  display: flex;
+  flex-direction: column;
+  gap: var(--studio-space-s);
+  height: 100%;
+  padding: var(--studio-space-m) var(--studio-space-s);
+  transition: background-color .15s, border-color .15s, transform .15s;
+  width: 100%;
+
+  &:hover {
+    background-color: var(--studio-active);
+    border-color: var(--studio-active);
+
+    .studio-app-icon {
+      background-color: var(--studio-primary);
+      color: var(--studio-on-primary);
+    }
+  }
+
+  &:active {
+    transform: scale(.97);
+  }
+}
+
+.studio-app-icon {
+  align-items: center;
+  background-color: var(--studio-active);
+  border-radius: 12px;
+  color: var(--studio-primary);
+  display: flex;
+  height: 2.75rem;
+  justify-content: center;
+  transition: background-color .15s, color .15s;
+  width: 2.75rem;
+}
+
+.studio-app-name {
+  font-size: var(--studio-font-s);
+  font-weight: var(--studio-weight-default);
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+
+// An open app: a bar with the way back and its name, its content below
+.studio-app {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.studio-app-header {
+  align-items: center;
+  border-bottom: 1px solid var(--studio-line);
+  display: flex;
+  gap: var(--studio-space-s);
+  padding: var(--studio-space-s) var(--studio-space-l) var(--studio-space-s) var(--studio-space-m);
+}
+
+.studio-app-back {
+  align-items: center;
+  background: none;
+  border: none;
+  border-radius: var(--studio-radius-small);
+  // The darker blue keeps 4.5:1 on white
+  color: var(--studio-primary-hover);
+  display: flex;
+  font-size: var(--studio-font-s);
+  font-weight: var(--studio-weight-default);
+  gap: 2px;
+  min-height: 2rem;
+  padding: 0 var(--studio-space-s) 0 var(--studio-space-xs);
+
+  &:hover {
+    background-color: var(--studio-highlight);
+  }
+}
+
+.studio-app-title {
+  color: var(--studio-text);
+  font-size: var(--studio-font-m);
+  font-weight: var(--studio-weight-hard);
+  margin: 0;
+}
+
+.studio-app-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+// Polls (polls.js)
+
+.studio-poll {
+  border-radius: var(--studio-radius-small);
+  margin: 0 var(--studio-space-m) var(--studio-space-xs);
+  padding: var(--studio-space-s) var(--studio-space-sm);
+  transition: background-color .2s, opacity .2s;
+
+  &.future {
+    opacity: .5;
+  }
+
+  &.current {
+    background-color: var(--studio-active);
+  }
+}
+
+.studio-poll-header {
+  align-items: baseline;
+  display: flex;
+  gap: var(--studio-space-s);
+  justify-content: space-between;
+}
+
+.studio-poll-kind {
+  color: var(--studio-text);
+  font-size: var(--studio-font-s);
+  font-weight: var(--studio-weight-hard);
+}
+
+.studio-poll-time {
+  background: none;
+  border: none;
+  border-radius: var(--studio-space-xs);
+  color: var(--studio-muted);
+  flex-shrink: 0;
+  font-size: var(--studio-font-xs);
+  font-variant-numeric: tabular-nums;
+  padding: 0 var(--studio-space-xs);
+
+  &:hover {
+    color: var(--studio-primary);
+    text-decoration: underline;
+  }
+}
+
+.studio-poll-question {
+  color: var(--studio-text);
+  font-size: var(--studio-font-s);
+  line-height: 1.4;
+  margin: var(--studio-space-xs) 0 var(--studio-space-s);
+  overflow-wrap: anywhere;
+}
+
+.studio-poll-answers {
+  display: flex;
+  flex-direction: column;
+  gap: var(--studio-space-s);
+  list-style: none;
+  margin: var(--studio-space-s) 0 0;
+  padding: 0;
+}
+
+.studio-poll-answer-row {
+  color: var(--studio-text);
+  display: flex;
+  font-size: var(--studio-font-s);
+  gap: var(--studio-space-s);
+  justify-content: space-between;
+}
+
+.studio-poll-answer-label {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.studio-poll-answer-count {
+  color: var(--studio-muted);
+  flex-shrink: 0;
+  font-size: var(--studio-font-xs);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.studio-poll-bar {
+  background-color: var(--studio-line);
+  border-radius: 3px;
+  height: 6px;
+  margin-top: var(--studio-space-xs);
+  overflow: hidden;
+
+  div {
+    animation: studio-poll-fill .5s ease-out;
+    background-color: var(--studio-primary);
+    border-radius: 3px;
+    height: 100%;
+    transform-origin: left;
+  }
+}
+
+// The right answer of a quiz: green and ticked, not the colour alone
+.studio-poll-answer.correct {
+  .studio-poll-answer-label {
+    font-weight: var(--studio-weight-hard);
+  }
+
+  .studio-poll-bar div {
+    background-color: #2E7D32;
+  }
+}
+
+.studio-poll-responders {
+  color: var(--studio-muted);
+  font-size: var(--studio-font-xs);
+  margin: var(--studio-space-s) 0 0;
+}
+
+@keyframes studio-poll-fill {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .studio-app-tile,
+  .studio-app-icon {
+    transition: none;
+  }
+
+  .studio-poll-bar div {
+    animation: none;
+  }
+}
+
+// Chapters (chapters.js)
+
+.studio-chapter {
+  // The rows come in one after the other when the tab opens
+  animation: studio-chapter-in .32s cubic-bezier(.2, .8, .3, 1) backwards;
+  animation-delay: calc(var(--studio-chapter-delay, 0) * 35ms);
+  margin: 0 var(--studio-space-m) 2px;
+}
+
+.studio-chapter-button {
+  align-items: center;
+  background: none;
+  border: none;
+  border-radius: var(--studio-radius-small);
+  color: inherit;
+  cursor: pointer;
+  display: flex;
+  font: inherit;
+  gap: var(--studio-space-sm);
+  padding: var(--studio-space-s);
+  text-align: left;
+  transition: background-color .2s;
+  width: 100%;
+
+  &:focus-visible {
+    box-shadow: inset 0 0 0 2px var(--studio-primary);
+    outline: none;
+  }
+}
+
+.studio-chapter.current .studio-chapter-button {
+  background-color: var(--studio-active);
+}
+
+// The slide in a 16:9 frame, whole: 4:3 slides get bars at the sides
+.studio-chapter-thumb {
+  align-items: center;
+  aspect-ratio: 16 / 9;
+  background-color: var(--studio-highlight);
+  border-radius: 6px;
+  display: flex;
+  flex: 0 0 auto;
+  justify-content: center;
+  overflow: hidden;
+  position: relative;
+  width: 7rem;
+
+  img {
+    display: block;
+    height: 100%;
+    object-fit: contain;
+    transition: transform .35s cubic-bezier(.2, .8, .3, 1);
+    width: 100%;
+  }
+
+  // A thin edge, also around white slides on the white panel
+  &::after {
+    border-radius: inherit;
+    box-shadow: inset 0 0 0 1px rgba(16, 33, 51, .1);
+    content: '';
+    inset: 0;
+    pointer-events: none;
+    position: absolute;
+  }
+
+  &.screenshare {
+    background-color: var(--studio-player);
+    color: var(--studio-player-muted);
+
+    .studio-icon {
+      transition: transform .35s cubic-bezier(.2, .8, .3, 1);
+    }
+  }
+}
+
+// The start time on the picture, as on video thumbnails; blue on the current
+// chapter
+.studio-chapter-time {
+  background-color: rgba(0, 20, 40, .8);
+  border-radius: var(--studio-space-xs);
+  bottom: 6px;
+  color: #FFFFFF;
+  font-size: var(--studio-font-xs);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--studio-weight-default);
+  line-height: 1;
+  padding: 3px 5px;
+  position: absolute;
+  right: 4px;
+  transition: background-color .2s;
+}
+
+.studio-chapter.current .studio-chapter-time {
+  background-color: var(--studio-primary);
+}
+
+// How far into the current chapter the playback is
+.studio-chapter-progress {
+  background-color: rgba(0, 20, 40, .2);
+  bottom: 0;
+  height: 3px;
+  left: 0;
+  position: absolute;
+  right: 0;
+
+  span {
+    background-color: var(--studio-primary);
+    display: block;
+    height: 100%;
+    transform-origin: left;
+    // Glides between the time updates (about four a second)
+    transition: transform .3s linear;
+  }
+}
+
+// A play button that grows in over the picture on hover and focus
+.studio-chapter-play {
+  align-items: center;
+  background-color: rgba(0, 20, 40, .6);
+  border-radius: 50%;
+  color: #FFFFFF;
+  display: flex;
+  height: 2rem;
+  justify-content: center;
+  left: 50%;
+  opacity: 0;
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%) scale(.6);
+  transition: opacity .2s, transform .25s cubic-bezier(.2, .9, .3, 1.4);
+  width: 2rem;
+
+  // The triangle's weight sits left of its box: nudged to look centred
+  .studio-icon {
+    margin-left: 2px;
+  }
+}
+
+@mixin studio-chapter-lifted {
+  .studio-chapter-play {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+
+  .studio-chapter-thumb img,
+  .studio-chapter-thumb .studio-icon {
+    transform: scale(1.06);
+  }
+
+  .studio-chapter-play .studio-icon {
+    transform: none;
+  }
+}
+
+// Hover only where there is a pointer to hover with: a tap on a phone would
+// leave the row looking hovered
+@media (hover: hover) {
+  .studio-chapter-button:hover {
+    background-color: var(--studio-highlight);
+
+    @include studio-chapter-lifted;
+  }
+
+  .studio-chapter.current .studio-chapter-button:hover {
+    background-color: var(--studio-active);
+  }
+}
+
+.studio-chapter-button:focus-visible {
+  @include studio-chapter-lifted;
+}
+
+.studio-chapter-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+// Two lines at most: a slide's first line of text can be long
+.studio-chapter-title {
+  -webkit-box-orient: vertical;
+  color: var(--studio-text);
+  display: -webkit-box;
+  font-size: var(--studio-font-s);
+  font-weight: var(--studio-weight-default);
+  -webkit-line-clamp: 2;
+  line-height: 1.35;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+
+.studio-chapter-meta {
+  color: var(--studio-muted);
+  font-size: var(--studio-font-xs);
+}
+
+.studio-chapter.current .studio-chapter-meta {
+  // The darker blue keeps 4.5:1 on the light blue
+  color: var(--studio-primary-hover);
+}
+
+@keyframes studio-chapter-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .studio-chapter {
+    animation: none;
+  }
+
+  .studio-chapter-thumb img,
+  .studio-chapter-thumb .studio-icon,
+  .studio-chapter-play,
+  .studio-chapter-progress span {
+    transition: none;
+  }
+
+  .studio-chapter .studio-chapter-button .studio-chapter-thumb img,
+  .studio-chapter .studio-chapter-button .studio-chapter-thumb .studio-icon {
+    transform: none;
+  }
+
+  .studio-chapter .studio-chapter-button .studio-chapter-play {
+    transform: translate(-50%, -50%);
+  }
+}
+
+// For screen readers only
+.studio-visually-hidden {
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  height: 1px;
+  overflow: hidden;
+  position: absolute;
+  white-space: nowrap;
+  width: 1px;
+}
+
+.studio-panel-footer {
+  border-top: 1px solid var(--studio-line);
+  margin: 0 calc(-1 * var(--studio-space-l));
+  min-height: 5rem;
+  padding: var(--studio-space-m) var(--studio-space-l);
+
+  // Reserved for the footer actions; no empty band until they come
+  &:empty {
+    display: none;
+  }
+}
+
+// Main column: stage and controls as one dark player
+
+.studio-main {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  min-height: 0;
+  min-width: 0;
+}
+
+// The recording's name above the stage, on phones only (where the panel with
+// its heading sits below the player)
+.studio-player-title {
+  display: none;
+}
+
+// Fullscreen: on navy, the video as large as fits, with slim margins (the
+// video has its own around the slide); the controls sit at the bottom. Also
+// overrides the narrow-screen layout
+@mixin studio-main-fullscreen {
+  background-color: var(--studio-player);
+  grid-template-rows: minmax(0, 1fr) auto;
+  padding: 0 var(--studio-space-s) var(--studio-space-s);
+
+  .studio-stage {
+    aspect-ratio: auto;
+    background: none;
+    border-radius: 0;
+    padding: 2vh 2vw 1vh;
+  }
+
+  .studio-controls {
+    background: none;
+    border-radius: 0;
+  }
+
+  .studio-captions span {
+    font-size: var(--studio-font-l);
+  }
+
+  .studio-player-title {
+    display: none;
+  }
+
+  // Phones upright
+  @media (max-width: 700px) and (orientation: portrait) {
+    .studio-captions span {
+      font-size: var(--studio-font-m);
+    }
+  }
+}
+
+// Separate rules: a browser drops a whole selector list with a pseudo-class
+// it does not know (Safari before 16.4 only has the prefixed one)
+.studio-main:fullscreen {
+  @include studio-main-fullscreen;
+}
+
+.studio-main:-webkit-full-screen {
+  @include studio-main-fullscreen;
+}
+
+// The player's top: joins the controls below it without a seam
+.studio-stage {
+  background-color: var(--studio-player);
+  border-radius: var(--studio-radius) var(--studio-radius) 0 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-height: 0;
+  padding: var(--studio-space-l) var(--studio-space-l) var(--studio-space-s);
+  position: relative;
+}
+
+// Double tap to seek on touch screens (gestures.js). The browser's own double
+// tap zoom would get in the way; pinch zoom stays
+.studio-stage {
+  touch-action: manipulation;
+}
+
+// A light half oval on the tapped side with the arrow and the seconds jumped
+// so far; it fades out, and plays again with every tap of a run
+.studio-seek-feedback {
+  align-items: center;
+  animation: studio-seek-ripple .7s ease-out forwards;
+  background-color: rgba(255, 255, 255, .14);
+  bottom: 0;
+  color: #FFFFFF;
+  display: flex;
+  flex-direction: column;
+  font-size: var(--studio-font-s);
+  font-weight: var(--studio-weight-hard);
+  gap: var(--studio-space-xs);
+  justify-content: center;
+  pointer-events: none;
+  position: absolute;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, .6);
+  top: 0;
+  width: 38%;
+  z-index: 5;
+
+  .studio-icon {
+    animation: studio-seek-turn .35s cubic-bezier(.2, .9, .3, 1.5);
+    filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .6));
+  }
+
+  &.backward {
+    --studio-seek-turn: -45deg;
+    border-radius: 0 50% 50% 0 / 0 50% 50% 0;
+    left: 0;
+    transform-origin: left center;
+  }
+
+  &.forward {
+    --studio-seek-turn: 45deg;
+    border-radius: 50% 0 0 50% / 50% 0 0 50%;
+    right: 0;
+    transform-origin: right center;
+  }
+}
+
+@keyframes studio-seek-ripple {
+  0% {
+    opacity: 0;
+    transform: scale(.9);
+  }
+
+  15% {
+    opacity: 1;
+    transform: none;
+  }
+
+  70% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+  }
+}
+
+// The arrow turns the way it seeks
+@keyframes studio-seek-turn {
+  from {
+    transform: rotate(var(--studio-seek-turn)) scale(.7);
+  }
+
+  to {
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .studio-seek-feedback,
+  .studio-seek-feedback .studio-icon {
+    animation: none;
+  }
+}
+
+// The webcams button: its icon pops in when it changes
+.studio-webcams-toggle .studio-icon {
+  animation: studio-icon-pop .3s cubic-bezier(.2, .9, .3, 1.4);
+}
+
+@keyframes studio-icon-pop {
+  from {
+    opacity: 0;
+    transform: scale(.6);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .studio-webcams-toggle .studio-icon {
+    animation: none;
+  }
+}
+
+// The master MP4 (master.js): one video with slides, webcams and screen
+// sharing fills the stage, with names and who is talking drawn over it
+.studio-master {
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+  position: relative;
+
+  .webcams-wrapper,
+  .video-js {
+    background-color: transparent;
+    height: 100%;
+    width: 100%;
+  }
+
+  // The whole frame, never cropped: it has the slides' text in it
+  video {
+    object-fit: contain;
+  }
+}
+
+// The whole video, placed by useMasterFrame (master.js): all of it, or larger
+// with only the presentation part inside the stage
+.studio-master-frame {
+  height: 100%;
+  left: 0;
+  position: absolute;
+  top: 0;
+  width: 100%;
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition: height .3s ease, left .3s ease, top .3s ease, width .3s ease;
+  }
+}
+
+// The video itself, clipped to its pictures with rounded corners (MasterClip)
+.studio-master-video {
+  height: 100%;
+  width: 100%;
+}
+
+.studio-master-overlay {
+  inset: 0;
+  pointer-events: none;
+  position: absolute;
+}
+
+.studio-master-tile {
+  border: 2px solid transparent;
+  border-radius: var(--studio-radius-small);
+  position: absolute;
+  transition: border-color .2s;
+
+  // Who is talking: the brand blue, as in the mockup
+  &.talking {
+    border-color: var(--studio-primary);
+  }
+}
+
+.studio-master-name {
+  background-color: rgba(0, 0, 0, .6);
+  border-radius: 4px;
+  bottom: var(--studio-space-xs);
+  color: #FFFFFF;
+  font-size: var(--studio-font-xs);
+  left: var(--studio-space-xs);
+  max-width: calc(100% - 2.5rem);
+  overflow: hidden;
+  padding: 0 var(--studio-space-xs);
+  position: absolute;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.studio-master-mic {
+  align-items: center;
+  background-color: var(--color-success, #008081); // BBB colorSuccess
+  border-radius: 50%;
+  bottom: var(--studio-space-xs);
+  color: #FFFFFF;
+  display: flex;
+  height: 1.25rem;
+  justify-content: center;
+  position: absolute;
+  right: var(--studio-space-xs);
+  width: 1.25rem;
+}
+
+.studio-heading {
+  align-items: flex-start;
+  display: flex;
+  gap: var(--studio-space-s);
+  justify-content: space-between;
+  width: 100%;
+}
+
+// Beside the recording's name: the interface language and the download
+.studio-heading-actions {
+  display: flex;
+  flex-shrink: 0;
+  gap: var(--studio-space-s);
+}
+
+// The master MP4's download (master.js) and the interface language's button
+// (locale.js): the same small square
+.studio-download,
+.studio-locale-button {
+  align-items: center;
+  background: none;
+  border: 1px solid var(--studio-line);
+  border-radius: var(--studio-radius-small);
+  color: var(--studio-text);
+  cursor: pointer;
+  display: flex;
+  flex-shrink: 0;
+  height: 2rem;
+  justify-content: center;
+  padding: 0;
+  transition: background-color .15s, border-color .15s;
+  width: 2rem;
+
+  &:hover {
+    background-color: var(--studio-highlight);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--studio-primary);
+    outline-offset: 2px;
+  }
+}
+
+// While the download is prepared (download.js): the button fills from the
+// left, as far as the file has come
+.studio-download.busy {
+  cursor: progress;
+  overflow: hidden;
+  position: relative;
+
+  &::after {
+    background-color: var(--studio-primary);
+    bottom: 0;
+    content: '';
+    height: 3px;
+    left: 0;
+    position: absolute;
+    transition: width .2s linear;
+    width: var(--studio-download-progress, 0%);
+  }
+}
+
+// The interface language (locale.js): a globe that opens the languages
+
+.studio-locale {
+  position: relative;
+}
+
+// Open: the border says so, as the captions' language field does
+.studio-locale-button[aria-expanded="true"] {
+  border-color: var(--studio-primary);
+}
+
+.studio-globe,
+.studio-download-icon {
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2;
+}
+
+// The download (master.js): the arrow nods towards the tray on hover and with
+// the keyboard's focus. On a click it drops into the tray, which gives a
+// little, and a new arrow comes down from above
+.studio-download-arrow,
+.studio-download-tray {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+}
+
+@media (hover: hover) {
+  .studio-download:hover .studio-download-arrow {
+    animation: studio-download-nod .7s ease-in-out;
+  }
+}
+
+.studio-download:focus-visible .studio-download-arrow {
+  animation: studio-download-nod .7s ease-in-out;
+}
+
+// After the hover rules: a click also has the pointer over the button
+.studio-download .studio-download-icon.dropping {
+  .studio-download-arrow {
+    animation: studio-download-drop .75s linear;
+  }
+
+  .studio-download-tray {
+    animation: studio-download-catch .75s ease-out;
+  }
+}
+
+@keyframes studio-download-nod {
+  0%,
+  100% {
+    transform: none;
+  }
+
+  30% {
+    transform: translateY(3px);
+  }
+
+  55% {
+    transform: translateY(-1px);
+  }
+
+  75% {
+    transform: translateY(1.5px);
+  }
+}
+
+// Falls faster and faster and only fades as it reaches the tray; the new
+// arrow springs into place
+@keyframes studio-download-drop {
+  0% {
+    animation-timing-function: ease-in;
+    opacity: 1;
+    transform: none;
+  }
+
+  28% {
+    opacity: 1;
+    transform: translateY(7px);
+  }
+
+  38% {
+    opacity: 0;
+    transform: translateY(9px);
+  }
+
+  39% {
+    animation-timing-function: cubic-bezier(.2, .9, .3, 1.3);
+    opacity: 0;
+    transform: translateY(-9px);
+  }
+
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes studio-download-catch {
+  0%,
+  25%,
+  100% {
+    transform: none;
+  }
+
+  45% {
+    transform: translateY(1.5px) scaleX(1.06);
+  }
+
+  65% {
+    transform: translateY(-.5px);
+  }
+}
+
+// The meridian closes and opens again, as if the globe turned once on its
+// axis, and the globe gives a little with it
+.studio-globe-meridian {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.studio-globe.turning {
+  animation: studio-globe-nudge .6s cubic-bezier(.2, .9, .3, 1.2);
+
+  .studio-globe-meridian {
+    animation: studio-globe-turn .6s ease-in-out;
+  }
+}
+
+@keyframes studio-globe-turn {
+  0%,
+  100% {
+    transform: scaleX(1);
+  }
+
+  25%,
+  75% {
+    transform: scaleX(.12);
+  }
+
+  50% {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes studio-globe-nudge {
+  0%,
+  100% {
+    transform: none;
+  }
+
+  40% {
+    transform: rotate(-12deg) scale(1.1);
+  }
+}
+
+// Drops out of the button, like the captions' language list
+.studio-locale-list {
+  animation: studio-locale-open .22s cubic-bezier(.2, .9, .3, 1.2);
+  background-color: var(--studio-card);
+  border: 1px solid var(--studio-line);
+  border-radius: var(--studio-radius-small);
+  box-shadow: 0 8px 24px rgba(16, 33, 51, .18);
+  list-style: none;
+  margin: var(--studio-space-xs) 0 0;
+  min-width: 11rem;
+  padding: var(--studio-space-xs);
+  position: absolute;
+  right: 0;
+  top: 100%;
+  transform-origin: top right;
+  // Above the panel's tabs and lists
+  z-index: 10;
+
+  // The languages follow one after the other, from the button downwards
+  li {
+    animation: studio-locale-item .2s ease-out both;
+  }
+
+  @for $i from 2 through 8 {
+    li:nth-child(#{$i}) {
+      animation-delay: #{($i - 1) * 25}ms;
+    }
+  }
+
+  li:nth-child(n + 9) {
+    animation-delay: 200ms;
+  }
+}
+
+@keyframes studio-locale-open {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(.96);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes studio-locale-item {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.studio-locale-option {
+  align-items: center;
+  background: none;
+  border: none;
+  border-radius: var(--studio-space-xs);
+  color: var(--studio-text);
+  cursor: pointer;
+  display: flex;
+  font-family: inherit;
+  font-size: var(--studio-font-s);
+  gap: var(--studio-space-sm);
+  justify-content: space-between;
+  min-height: 2rem;
+  padding: var(--studio-space-xs) var(--studio-space-sm);
+  text-align: start;
+  width: 100%;
+
+  &:hover,
+  &:focus-visible {
+    background-color: var(--studio-active);
+    outline: none;
+  }
+
+  &:focus-visible {
+    box-shadow: inset 0 0 0 2px var(--studio-primary);
+  }
+
+  // The chosen language: bold, darker blue and ticked, not the colour alone
+  &[aria-pressed="true"] {
+    color: var(--studio-primary-hover);
+    font-weight: var(--studio-weight-default);
+  }
+
+  .studio-icon {
+    animation: studio-icon-pop .3s cubic-bezier(.2, .9, .3, 1.4);
+    color: var(--studio-primary);
+    flex-shrink: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .studio-download,
+  .studio-locale-button {
+    transition: none;
+  }
+
+  .studio-download:hover .studio-download-arrow,
+  .studio-download:focus-visible .studio-download-arrow,
+  .studio-download .studio-download-icon.dropping .studio-download-arrow,
+  .studio-download .studio-download-icon.dropping .studio-download-tray,
+  .studio-globe.turning,
+  .studio-globe.turning .studio-globe-meridian,
+  .studio-locale-list,
+  .studio-locale-list li,
+  .studio-locale-option .studio-icon {
+    animation: none;
+  }
+}
+
+// video.js pieces the studio replaces with its own
+.studio {
+  .vjs-text-track-display,
+  .video-js .vjs-big-play-button,
+  .video-js .vjs-control-bar {
+    display: none !important;
+  }
+
+  .video-js .vjs-loading-spinner {
+    position: absolute;
+  }
+
+  .video-js {
+    cursor: default;
+  }
+}
+
+// Captions over the video. The whole video's frame (.studio-master-frame) is
+// their containing block; stage.js moves them to the bottom edge of the
+// presentation's part of it. Without that they are at the bottom of the video
+
+.studio-captions {
+  // Distance to the picture's edges, also used by stage.js
+  --studio-captions-inset: var(--studio-space-l);
+
+  align-items: center;
+  bottom: var(--studio-captions-inset);
+  display: flex;
+  flex-direction: column;
+  left: 50%;
+  max-width: calc(100% - 2 * var(--studio-captions-inset));
+  // As wide as the text: positioned from the middle, the shrink-to-fit width
+  // would only get the half to the right of it
+  width: max-content;
+  pointer-events: none;
+  position: absolute;
+  transform: translateX(-50%);
+  z-index: 4;
+
+  // With the video's frame, when the webcams fold away
+  @media (prefers-reduced-motion: no-preference) {
+    transition: bottom .3s ease, left .3s ease, max-width .3s ease;
+  }
+
+  span {
+    // A neutral dark grey, so it reads over slides and webcams alike
+    background-color: rgba(40, 44, 50, .92);
+    border-radius: var(--studio-radius-small);
+    color: var(--studio-on-primary);
+    font-size: var(--studio-font-m);
+    font-weight: var(--studio-weight-default);
+    line-height: 1.4;
+    padding: var(--studio-space-s) var(--studio-space-l);
+    text-align: center;
+    // The cue's own line breaks
+    white-space: pre-line;
+  }
+}
+
+// Controls
+
+// The player's bottom: the timeline across the whole width, below it play
+// and time on the left, the buttons on the right
+.studio-controls {
+  align-items: center;
+  background-color: var(--studio-player);
+  border-radius: 0 0 var(--studio-radius) var(--studio-radius);
+  color: var(--studio-player-text);
+  column-gap: var(--studio-space-s);
+  display: grid;
+  grid-template-areas:
+    'timeline timeline timeline timeline'
+    'play seek clock actions';
+  grid-template-columns: auto auto minmax(0, 1fr) auto;
+  padding: 0 var(--studio-space-ml) var(--studio-space-sm);
+}
+
+.studio-play {
+  align-items: center;
+  background-color: var(--studio-primary);
+  border: none;
+  border-radius: 50%;
+  color: var(--studio-on-primary);
+  display: flex;
+  flex-shrink: 0;
+  grid-area: play;
+  height: 2.25rem;
+  justify-content: center;
+  transition: background-color .15s, box-shadow .2s, transform .2s cubic-bezier(.2, .9, .3, 1.4);
+  width: 2.25rem;
+
+  // Grows a little with a soft glow, gives way when pressed
+  &:hover {
+    background-color: var(--studio-primary-hover);
+    box-shadow: 0 0 0 6px rgba(15, 112, 215, .25);
+    transform: scale(1.06);
+  }
+
+  &:active {
+    transform: scale(.92);
+  }
+
+  // Play and pause pop in with a little turn when they swap
+  .studio-icon {
+    animation: studio-play-pop .3s cubic-bezier(.2, .9, .3, 1.4);
+  }
+}
+
+@keyframes studio-play-pop {
+  from {
+    opacity: 0;
+    transform: scale(.5) rotate(-30deg);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.studio-seek {
+  display: flex;
+  grid-area: seek;
+  margin-left: var(--studio-space-xs);
+
+  // The arrow turns its way: a little on hover, further when pressed, then
+  // springs back
+  .studio-control {
+    .studio-icon {
+      transition: transform .35s cubic-bezier(.2, .9, .3, 1.5);
+    }
+
+    &:active .studio-icon {
+      transition-duration: .12s;
+    }
+  }
+
+  .studio-control:first-child {
+    &:hover .studio-icon {
+      transform: rotate(-20deg);
+    }
+
+    &:active .studio-icon {
+      transform: rotate(-70deg);
+    }
+  }
+
+  .studio-control:last-child {
+    &:hover .studio-icon {
+      transform: rotate(20deg);
+    }
+
+    &:active .studio-icon {
+      transform: rotate(70deg);
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .studio-play,
+  .studio-seek .studio-control .studio-icon {
+    transition: none;
+  }
+
+  .studio-play .studio-icon {
+    animation: none;
+  }
+}
+
+.studio-clock {
+  color: var(--studio-player-text);
+  flex-shrink: 0;
+  font-size: var(--studio-font-s);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--studio-weight-default);
+  grid-area: clock;
+  margin: 0 var(--studio-space-s);
+  white-space: nowrap;
+}
+
+.studio-timeline {
+  display: flex;
+  flex-direction: column;
+  grid-area: timeline;
+  min-width: 0;
+}
+
+// What happened along the recording, above the track (markers.js)
+.studio-markers {
+  height: 30px;
+  position: relative;
+}
+
+.studio-marker {
+  align-items: center;
+  background-color: var(--studio-player-hover);
+  border: none;
+  border-radius: 50%;
+  bottom: 2px;
+  color: var(--studio-player-muted);
+  display: flex;
+  height: 24px;
+  justify-content: center;
+  padding: 0;
+  position: absolute;
+  transform: translateX(-50%);
+  transition: background-color .2s, color .2s;
+  width: 24px;
+
+  &:hover {
+    background-color: var(--studio-player-rail);
+    color: var(--studio-player-text);
+  }
+
+  &.reached {
+    background-color: var(--studio-primary);
+    color: var(--studio-on-primary);
+  }
+}
+
+.studio-track {
+  cursor: pointer;
+  height: 22px;
+  margin-bottom: var(--studio-space-xs);
+  position: relative;
+  touch-action: none;
+}
+
+.studio-track-rail,
+.studio-track-fill {
+  border-radius: 3px;
+  height: 5px;
+  left: 0;
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.studio-track-rail {
+  background-color: var(--studio-player-rail);
+  right: 0;
+}
+
+.studio-track-fill {
+  background-color: var(--studio-primary);
+}
+
+.studio-track-gap {
+  // The player's colour cuts the rail and the fill alike
+  background-color: var(--studio-player);
+  height: 9px;
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 3px;
+}
+
+.studio-track-handle {
+  background-color: var(--studio-primary);
+  border: 2px solid var(--studio-player-text);
+  border-radius: 50%;
+  box-shadow: 0 0 0 4px rgba(15, 112, 215, .35);
+  height: 16px;
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  transition: transform .2s cubic-bezier(.2, .9, .3, 1.5), box-shadow .2s;
+  width: 16px;
+}
+
+// The handle grows on hover and when the track has the focus, more while it
+// is dragged, with a wider halo, and springs back when let go
+.studio-track:hover .studio-track-handle,
+.studio-track:focus-visible .studio-track-handle {
+  transform: translate(-50%, -50%) scale(1.2);
+}
+
+.studio-track.dragging .studio-track-handle {
+  box-shadow: 0 0 0 8px rgba(15, 112, 215, .3);
+  transform: translate(-50%, -50%) scale(1.4);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .studio-track-handle,
+  .studio-tab,
+  .studio-tab::after,
+  .studio-attendees-trigger .studio-avatar,
+  .studio-participants-close {
+    transition: none !important;
+  }
+
+  .studio-participants,
+  .studio-participants-list li {
+    animation: none !important;
+  }
+}
+
+.studio-actions {
+  align-items: center;
+  display: flex;
+  gap: var(--studio-space-xs);
+  grid-area: actions;
+}
+
+.studio-volume {
+  align-items: center;
+  display: flex;
+
+  // Closed until the pointer or the keyboard reaches the control
+  input[type="range"] {
+    appearance: none;
+    background: linear-gradient(
+      to right,
+      var(--studio-player-text) var(--studio-volume-level),
+      var(--studio-player-rail) var(--studio-volume-level)
+    );
+    border-radius: 2px;
+    cursor: pointer;
+    height: 4px;
+    margin: 0;
+    opacity: 0;
+    transition: opacity .15s, width .15s, margin .15s;
+    width: 0;
+
+    &::-webkit-slider-thumb {
+      appearance: none;
+      background-color: var(--studio-player-text);
+      border: none;
+      border-radius: 50%;
+      height: 12px;
+      width: 12px;
+    }
+
+    &::-moz-range-thumb {
+      background-color: var(--studio-player-text);
+      border: none;
+      border-radius: 50%;
+      height: 12px;
+      width: 12px;
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--studio-primary);
+      outline-offset: 4px;
+    }
+  }
+
+  &:hover input[type="range"],
+  &:focus-within input[type="range"] {
+    margin: 0 var(--studio-space-s) 0 var(--studio-space-xs);
+    opacity: 1;
+    width: 5rem;
+  }
+}
+
+// Touch screens have no hover, and the device's own buttons set the volume
+@media (hover: none) {
+  .studio-volume input[type="range"] {
+    display: none;
+  }
+}
+
+.studio-control {
+  align-items: center;
+  background: none;
+  border: none;
+  border-radius: 50%;
+  color: var(--studio-player-text);
+  display: flex;
+  height: 2.5rem;
+  justify-content: center;
+  padding: 0;
+  position: relative;
+  transition: background-color .15s, color .2s;
+  width: 2.5rem;
+
+  &:hover {
+    background-color: var(--studio-player-hover);
+  }
+
+  // Off: dimmed. On: full white and underlined, so the state does not rest
+  // on the colour alone
+  &[aria-pressed="false"] {
+    color: var(--studio-player-muted);
+  }
+
+  // The underline of a toggle (captions): stretches out from the middle with
+  // a little spring when switched on, shrinks back quickly when off, and
+  // widens a bit on hover
+  &[aria-pressed]::after {
+    background-color: var(--studio-primary);
+    border-radius: 1px;
+    bottom: 5px;
+    content: '';
+    height: 2px;
+    left: 30%;
+    position: absolute;
+    right: 30%;
+    transform: scaleX(0);
+    transition: transform .15s ease-in;
+  }
+
+  &[aria-pressed="true"]::after {
+    transform: scaleX(1);
+    transition: transform .3s cubic-bezier(.2, .9, .3, 1.25);
+  }
+
+  &[aria-pressed="true"]:hover::after {
+    transform: scaleX(1.15);
+  }
+}
+
+// Fullscreen: the icon grows a little on hover and gives way when pressed
+.studio-fullscreen {
+  .studio-icon {
+    transition: transform .2s cubic-bezier(.2, .9, .3, 1.4);
+  }
+
+  &:hover .studio-icon {
+    transform: scale(1.15);
+  }
+
+  &:active .studio-icon {
+    transform: scale(.9);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .studio-control,
+  .studio-control::after,
+  .studio-fullscreen .studio-icon {
+    transition: none !important;
+  }
+}
+
+// Speed (speed.js): the current one on a small round badge, the list opens
+// above it
+
+.studio-speed {
+  position: relative;
+}
+
+// A circle for "1x", a short pill for "1,5x"
+.studio-speed-button {
+  align-items: center;
+  background-color: rgba(255, 255, 255, .14);
+  border: none;
+  border-radius: .875rem;
+  color: var(--studio-player-text);
+  display: inline-flex;
+  font-size: var(--studio-font-xs);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--studio-weight-hard);
+  height: 1.75rem;
+  justify-content: center;
+  margin: 0 var(--studio-space-xs);
+  min-width: 1.75rem;
+  padding: 0 .3rem;
+  transition: background-color .15s, transform .15s;
+
+  &:hover {
+    background-color: rgba(255, 255, 255, .24);
+  }
+
+  &:active {
+    transform: scale(.9);
+  }
+
+  // Open: lit, like the list belongs to it
+  &[aria-expanded="true"] {
+    background-color: var(--studio-primary);
+  }
+}
+
+.studio-speed-value {
+  display: inline-block;
+
+  // After a choice the new value pops in
+  &.pop {
+    animation: studio-speed-pop .35s cubic-bezier(.2, .9, .3, 1.4);
+  }
+}
+
+@keyframes studio-speed-pop {
+  from {
+    opacity: 0;
+    transform: scale(.4) translateY(4px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.studio-speed-list {
+  // Springs up out of the badge
+  animation: studio-speed-open .22s cubic-bezier(.2, .9, .3, 1.2);
+  background-color: var(--studio-player);
+  border: 1px solid rgba(255, 255, 255, .18);
+  border-radius: var(--studio-radius-small);
+  bottom: calc(100% + var(--studio-space-s));
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .45);
+  left: 50%;
+  list-style: none;
+  margin: 0;
+  min-width: 5.5rem;
+  padding: var(--studio-space-xs);
+  position: absolute;
+  transform: translateX(-50%);
+  transform-origin: 50% 100%;
+  // Above the stage and its captions
+  z-index: 10;
+
+  // The speeds follow one after the other, from the badge upwards. Room for
+  // a longer list than config.js has
+  li {
+    animation: studio-speed-item .2s ease-out both;
+  }
+
+  @for $i from 1 through 10 {
+    li:nth-last-child(#{$i}) {
+      animation-delay: #{($i - 1) * 22}ms;
+    }
+  }
+}
+
+@keyframes studio-speed-open {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 8px) scale(.85);
+  }
+
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+  }
+}
+
+@keyframes studio-speed-item {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .studio-speed-button,
+  .studio-speed-option::before {
+    transition: none;
+  }
+
+  .studio-speed-value.pop,
+  .studio-speed-list,
+  .studio-speed-list li {
+    animation: none;
+  }
+}
+
+.studio-speed-option {
+  align-items: center;
+  background: none;
+  border: none;
+  border-radius: var(--studio-space-xs);
+  color: var(--studio-player-text);
+  display: flex;
+  font-size: var(--studio-font-s);
+  font-variant-numeric: tabular-nums;
+  gap: var(--studio-space-s);
+  min-height: 2rem;
+  padding: 0 var(--studio-space-sm) 0 var(--studio-space-s);
+  width: 100%;
+
+  // Room for the mark of the current speed
+  &::before {
+    border-radius: 50%;
+    content: '';
+    flex-shrink: 0;
+    height: 6px;
+    transform: scale(0);
+    transition: transform .2s cubic-bezier(.2, .9, .3, 1.4);
+    width: 6px;
+  }
+
+  &:hover {
+    background-color: var(--studio-player-hover);
+  }
+
+  // The current speed: a dot and bold, not the colour alone
+  &[aria-pressed="true"] {
+    font-weight: var(--studio-weight-hard);
+
+    &::before {
+      background-color: var(--studio-primary);
+      transform: scale(1);
+    }
+  }
+}
+
+// Narrow screens: the player first, the panel below
+
+@media (max-width: 1100px) {
+  .studio {
+    gap: var(--studio-space-sm);
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(420px, 70vh);
+    height: auto;
+    min-height: 100%;
+    padding: var(--studio-space-sm);
+  }
+
+  .studio-panel {
+    order: 2;
+  }
+
+  .studio-main {
+    grid-template-rows: auto auto;
+  }
+
+  .studio-stage {
+    aspect-ratio: 16 / 9;
+    gap: var(--studio-space-sm);
+    padding: var(--studio-space-sm);
+  }
+
+  body:has(.studio) {
+    overflow: auto;
+  }
+}
+
+// Phones: the webcams float over the slide instead of taking a column
+@media (max-width: 700px) {
+  // Player and panel edge to edge, one above the other
+  .studio {
+    gap: 0;
+    padding: 0;
+  }
+
+  .studio-panel {
+    border-radius: 0;
+    padding: var(--studio-space-ml) var(--studio-space-m) 0;
+  }
+
+  .studio-panel-body,
+  .studio-panel-footer {
+    margin: 0 calc(-1 * var(--studio-space-m));
+  }
+
+  .studio-tabs {
+    gap: var(--studio-space-s);
+    justify-content: space-between;
+  }
+
+  .studio-tab {
+    font-size: var(--studio-font-s);
+  }
+
+  // Label on the left, the language on the right
+  .studio-language {
+    justify-content: space-between;
+    padding: var(--studio-space-sm) var(--studio-space-m);
+  }
+
+  .studio-paragraph-text {
+    font-size: var(--studio-font-m);
+  }
+
+  .studio-chapter-title {
+    font-size: var(--studio-font-m);
+  }
+
+  .studio-notes {
+    padding: var(--studio-space-m);
+  }
+
+  // One navy block, without seams between title, stage and controls
+  .studio-main {
+    background-color: var(--studio-player);
+  }
+
+  .studio-player-title {
+    color: var(--studio-player-text);
+    display: block;
+    font-size: var(--studio-font-m);
+    font-weight: var(--studio-weight-hard);
+    margin: 0;
+    overflow: hidden;
+    padding: var(--studio-space-m) var(--studio-space-m) 0;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .studio-stage {
+    border-radius: 0;
+    padding: var(--studio-space-sm) var(--studio-space-m);
+  }
+
+  .studio-controls {
+    border-radius: 0;
+    gap: var(--studio-space-xs);
+    padding: 0 var(--studio-space-m) var(--studio-space-sm);
+  }
+
+  // One row is too narrow for everything: as in the mobile mockup, no back
+  // and forward buttons (the timeline seeks), and smaller round buttons
+  .studio-seek {
+    display: none;
+  }
+
+  .studio-actions {
+    gap: 0;
+  }
+
+  .studio-control {
+    height: 2rem;
+    width: 2rem;
+  }
+
+  .studio-speed-button {
+    margin: 0 2px;
+  }
+
+  .studio-clock {
+    font-size: var(--studio-font-s);
+    margin: 0 var(--studio-space-xs);
+  }
+
+  .studio-timeline {
+    margin: 0;
+    min-width: 0;
+  }
+
+  // Markers as dots. The button keeps its 24px target, only the mark shrinks
+  .studio-marker {
+    background: none;
+
+    .studio-icon {
+      display: none;
+    }
+
+    &::after {
+      background-color: var(--studio-player-muted);
+      border-radius: 50%;
+      content: '';
+      height: 5px;
+      width: 5px;
+    }
+
+    &.reached {
+      background: none;
+
+      &::after {
+        background-color: var(--studio-primary);
+      }
+    }
+
+    &:hover {
+      background-color: var(--studio-player-hover);
+    }
+  }
+
+  .studio-captions {
+    --studio-captions-inset: var(--studio-space-s);
+
+    span {
+      font-size: var(--studio-font-s);
+      padding: var(--studio-space-xs) var(--studio-space-sm);
+      // The cue's 32-character lines wrap again at this width: let them flow
+      white-space: normal;
+    }
+  }
+}
+
+// The narrowest phones: the round buttons a little smaller still (28px, above
+// the 24px target size) and a shorter clock, so the row keeps to the screen
+@media (max-width: 360px) {
+  .studio-control {
+    height: 1.75rem;
+    width: 1.75rem;
+  }
+
+  .studio-clock {
+    font-size: var(--studio-font-xs);
+  }
+}
+
+// Phones turned sideways (wide but low): the player fills the screen and
+// scales to it, slide and webcams side by side, the controls at the bottom.
+// The panel follows below, reached by scrolling down. After the phone rules,
+// which it overrides for small phones
+@media (orientation: landscape) and (max-height: 500px) {
+  .studio {
+    gap: 0;
+    padding: 0;
+  }
+
+  .studio-main {
+    background-color: var(--studio-player);
+    grid-template-rows: minmax(0, 1fr) auto;
+    height: 100vh;
+    // The visible height, without the browser's own bars
+    height: 100dvh;
+  }
+
+  .studio-player-title {
+    display: none;
+  }
+
+  .studio-stage {
+    aspect-ratio: auto;
+    border-radius: 0;
+    padding: var(--studio-space-s) var(--studio-space-m);
+  }
+
+  .studio-controls {
+    border-radius: 0;
+    padding: 0 var(--studio-space-m) var(--studio-space-s);
+  }
+
+  .studio-panel {
+    border-radius: 0;
+  }
+}
