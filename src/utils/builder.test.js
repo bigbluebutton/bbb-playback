@@ -118,3 +118,34 @@ it('adds slide texts to PNG and tldraw SVG thumbnails', async () => {
 
   expect(thumbnails.map(({ alt }) => alt)).toEqual(['First slide', 'Second slide']);
 });
+
+it('builds the Excalidraw element states of each slide image', async () => {
+  const data = await build('excalidraw.json', {
+    bbb_version: '4.0.0',
+    format: 'excalidraw',
+    formatVersion: 1,
+    7: { timestamp: 30, elements: [] },
+    5: {
+      timestamp: 10,
+      elements: [
+        { id: 'a', timestamp: 12, undo: -1, element: { id: 'a', type: 'rectangle', version: 1 } },
+        { id: 'a', timestamp: 15, undo: 20, element: { id: 'a', type: 'rectangle', version: 2 } },
+      ],
+    },
+  });
+
+  expect(data.map(image => image.id)).toEqual(['5', '7']);
+  expect(data[0]).toEqual({
+    id: '5',
+    timestamp: 10,
+    bbb_version: '4.0.0',
+    data: [
+      { id: 'a', timestamp: 12, clear: -1, element: { id: 'a', type: 'rectangle', version: 1 } },
+      { id: 'a', timestamp: 15, clear: 20, element: { id: 'a', type: 'rectangle', version: 2 } },
+    ],
+  });
+});
+
+it('builds nothing from a recording without excalidraw.json', async () => {
+  expect(await build('excalidraw.json', null)).toEqual([]);
+});

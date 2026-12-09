@@ -4,6 +4,7 @@
   "homepage": "/playback/presentation/2.3",
   "dependencies": {
     "@bigbluebutton/tldraw": "^2.0.0-alpha.36",
+    "@excalidraw/excalidraw": "0.18.1",
     "bowser": "^2.11.0",
     "classnames": "^2.3.1",
     "darkreader": "^4.9.46",
@@ -25,6 +26,7 @@
     "videojs-seek-buttons": "^3.0.1"
   },
   "devDependencies": {
+    "@craco/craco": "7.1.0",
     "react-scripts": "^5.0.1"
   },
   "overrides": {
@@ -38,10 +40,10 @@
     "webpack-dev-server": "4.15.2"
   },
   "scripts": {
-    "start": "react-scripts start",
+    "start": "craco start",
     "start:proxy": "bash start-proxy.sh",
-    "build": "react-scripts build",
-    "test": "react-scripts test"
+    "build": "craco build",
+    "test": "craco test"
   },
   "eslintConfig": {
     "extends": "react-app"

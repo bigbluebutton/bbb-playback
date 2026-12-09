@@ -1,0 +1,34 @@
+@import 'src/styles/images';
+
+.presentation-wrapper {
+  align-items: center;
+  bottom: 0;
+  display: flex;
+  justify-content: center;
+  height: 100%;
+  position: absolute;
+  top: 0;
+  width: 100%;
+  z-index: 0;
+}
+
+.presentation {
+  display: flex;
+  height: 100%;
+  width: 100%;
+}
+
+// A replay: no editor UI, and the pointer cannot move or select anything.
+.excalidraw-presentation {
+  pointer-events: none;
+
+  .excalidraw {
+    .layer-ui__wrapper,
+    .App-menu,
+    .App-toolbar,
+    .layer-ui__wrapper__footer,
+    .welcome-screen-center {
+      display: none !important;
+    }
+  }
+}

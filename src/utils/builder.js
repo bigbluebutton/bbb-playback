@@ -353,6 +353,29 @@ const buildShapes = result => {
   return data;
 };
 
+// excalidraw.json: per slide image, the states of each element of the Excalidraw whiteboard.
+// A state shows from its timestamp until a later state of the same element replaces it, or
+// until `undo` (-1: never) when the element was deleted.
+const buildExcalidraw = result => {
+  if (!result) return [];
+
+  const { bbb_version, format, formatVersion, ...images } = result;
+
+  return Object.entries(images)
+    .map(([id, image]) => ({
+      id,
+      timestamp: image.timestamp,
+      bbb_version,
+      data: image.elements.map(entry => ({
+        clear: entry.undo,
+        id: entry.id,
+        element: entry.element,
+        timestamp: entry.timestamp,
+      })),
+    }))
+    .sort((a, b) => a.timestamp - b.timestamp);
+};
+
 const buildTldraw = result => {
   if (!result) return [];
 
@@ -542,6 +565,9 @@ const build = (filename, value) => {
           break;
         case config.tldraw:
           data = buildTldraw(value);
+          break;
+        case config.excalidraw:
+          data = buildExcalidraw(value);
           break;
         default:
           logger.debug('unhandled', 'json', filename);
